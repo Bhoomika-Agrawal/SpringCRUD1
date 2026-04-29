@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRUD Operations</title>
+  <style>
+    :root {
+      --bg: #f3f7ff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e5e7eb;
+
+      --blue: #2563eb;     /* Add */
+      --blueHover: #1d4ed8;
+
+      --grey: #6b7280;     /* Update */
+      --greyHover: #4b5563;
+
+      --red: #dc2626;      /* Delete */
+      --redHover: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 32px 16px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+      padding: 24px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      color: #0b3a9e;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    h2 {
+      margin: 18px 0 12px;
+      font-size: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .field {
+      flex: 1 1 260px;
+      min-width: 240px;
+    }
+
+    input {
+      margin: 0;
+      padding: 10px 12px;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      display: block;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+    }
+
+    .form-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    button {
+      padding: 10px 14px;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    #addStudentBtn {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    #addStudentBtn:hover {
+      background: var(--blueHover);
+    }
+
+    #addStudentBtn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .edit-btn {
+      background: var(--grey);
+      color: #fff;
+      padding: 7px 12px;
+    }
+
+    .edit-btn:hover {
+      background: var(--greyHover);
+    }
+
+    .delete-btn {
+      background: var(--red);
+      color: #fff;
+      padding: 7px 12px;
+    }
+
+    .delete-btn:hover {
+      background: var(--redHover);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #eef2f7;
+    }
+
+    thead th {
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+      border-bottom: none;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    tbody tr:hover td {
+      background: #eef6ff;
+    }
+
+    .actions {
+      white-space: nowrap;
+      width: 170px;
+    }
+
+    .actions button + button {
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <h1>CRUD Operations</h1>
+        <p class="subtitle">Manage students using simple REST APIs backed by JDBC + H2.</p>
+      </div>
+
+      <section>
+        <h2>Add a Student</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="nameInput">Name</label>
+            <input id="nameInput" type="text" placeholder="e.g., Alice Johnson" />
+          </div>
+
+          <div class="field">
+            <label for="emailInput">Email</label>
+            <input id="emailInput" type="email" placeholder="e.g., alice@example.com" />
+          </div>
+
+          <div class="field">
+            <label for="courseInput">Course</label>
+            <input id="courseInput" type="text" placeholder="e.g., Computer Science" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button id="addStudentBtn" type="button">Add Student</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Students</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Course</th>
+                <th class="actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsBody">
+              <!-- Rows will be inserted here -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // Backend API base URL (works with localhost and other hosts)
+    const API_BASE = `${window.location.origin}/students`;
+
+    const nameInput = document.getElementById("nameInput");
+    const emailInput = document.getElementById("emailInput");
+    const courseInput = document.getElementById("courseInput");
+    const addStudentBtn = document.getElementById("addStudentBtn");
+    const studentsBody = document.getElementById("studentsBody");
+
+    // Fetch all students and render them on the page
+    async function fetchStudents() {
+      const response = await fetch(API_BASE);
+      if (!response.ok) {
+        throw new Error("Failed to load students: " + response.status);
+      }
+      const students = await response.json();
+      renderStudents(students);
+    }
+
+    // Render students into the table body
+    function renderStudents(students) {
+      studentsBody.innerHTML = "";
+
+      if (students.length === 0) {
+        studentsBody.innerHTML = "<tr><td colspan='5'>No students found.</td></tr>";
+        return;
+      }
+
+      students.forEach((student) => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+          <td>${student.id}</td>
+          <td>${escapeHtml(student.name)}</td>
+          <td>${escapeHtml(student.email)}</td>
+          <td>${escapeHtml(student.course)}</td>
+          <td class="actions">
+            <button class="delete-btn">Delete</button>
+            <button class="edit-btn">Edit</button>
+          </td>
+        `;
+
+        // Hook up row actions
+        row.querySelector(".delete-btn").addEventListener("click", () => deleteStudent(student.id));
+        row.querySelector(".edit-btn").addEventListener("click", () => editStudent(student));
+
+        studentsBody.appendChild(row);
+      });
+    }
+
+    // Basic HTML escaping so user input doesn't break the page
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    // Add a new student via POST /students
+    async function addStudent() {
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const course = courseInput.value.trim();
+
+      if (!name || !email || !course) {
+        alert("Please enter name, email, and course.");
+        return;
+      }
+
+      addStudentBtn.disabled = true;
+      try {
+        const response = await fetch(API_BASE, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, course })
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to add student: " + response.status);
+        }
+
+        nameInput.value = "";
+        emailInput.value = "";
+        courseInput.value = "";
+
+        await fetchStudents();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        addStudentBtn.disabled = false;
+      }
+    }
+
+    // Update (Edit) a student via PUT /students/{id}
+    async function editStudent(student) {
+      const newName = prompt("Edit name:", student.name);
+      if (newName === null) return;
+
+      const newEmail = prompt("Edit email:", student.email);
+      if (newEmail === null) return;
+
+      const newCourse = prompt("Edit course:", student.course);
+      if (newCourse === null) return;
+
+      const name = newName.trim();
+      const email = newEmail.trim();
+      const course = newCourse.trim();
+
+      if (!name || !email || !course) {
+        alert("Name, email, and course are required.");
+        return;
+      }
+
+      addStudentBtn.disabled = true;
+      try {
+        const response = await fetch(`${API_BASE}/${student.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: student.id, name, email, course })
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to update student: " + response.status);
+        }
+
+        await fetchStudents();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        addStudentBtn.disabled = false;
+      }
+    }
+
+    // Delete a student via DELETE /students/{id}
+    async function deleteStudent(id) {
+      const ok = confirm("Delete this student?");
+      if (!ok) return;
+
+      try {
+        const response = await fetch(`${API_BASE}/${id}`, { method: "DELETE" });
+        if (!response.ok) {
+          throw new Error("Failed to delete student: " + response.status);
+        }
+        await fetchStudents();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    // Wire up button
+    addStudentBtn.addEventListener("click", addStudent);
+
+    // Load students on page open
+    fetchStudents().catch((err) => alert(err.message));
+  </script>
+</body>
+</html>
+
